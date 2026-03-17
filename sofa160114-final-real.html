@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Русский тренажёр</title>
+
+<style>
+body {
+font-family: Arial;
+background:#1e1e1e;
+color:#fff;
+text-align:center;
+padding:20px;
+}
+.container {
+max-width:900px;
+margin:auto;
+}
+.nav-btn {
+display:inline-block;
+margin:4px;
+padding:8px 12px;
+background:#555;
+border-radius:8px;
+cursor:pointer;
+}
+.nav-btn.active { background:#4CAF50; }
+
+.answer {
+margin:10px;
+padding:12px;
+background:#444;
+border-radius:10px;
+cursor:pointer;
+}
+.answer:hover { background:#666; }
+
+.correct { background:green !important; }
+.wrong { background:red !important; }
+
+button {
+margin:10px;
+padding:10px 15px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="nav"></div>
+
+<h2 id="question"></h2>
+
+<button onclick="showTheory()">Показать ответ (устно)</button>
+<button onclick="showOptions()">Показать варианты</button>
+
+<p id="theory"></p>
+
+<div id="answers" style="display:none;"></div>
+
+<p id="result"></p>
+<p id="exp"></p>
+
+<button onclick="next()">Далее</button>
+
+</div>
+
+<script>
+
+const quiz = [
+
+{
+q:"1. Дайте определение имени существительного.",
+theory:"Имя существительное — это часть речи, которая обозначает предмет и отвечает на вопросы кто? что?",
+a:["Признак","Действие","Предмет","Количество"],
+c:2,
+exp:"Существительное обозначает предмет"
+},
+
+{
+q:"2. Приведите примеры существительных, которые имеют форму только единственного или только множественного числа.",
+theory:"Только ед. число: молоко, золото. Только мн. число: ножницы, брюки.",
+a:["Стол","Молоко","Ножницы","Дети"],
+c:1,
+exp:"Вещества — ед. число"
+},
+
+{
+q:"3. Что нового вы узнали о склонении и роде имён существительных?",
+theory:"Существительные имеют род и изменяются по падежам.",
+a:["Нет рода","Нет склонения","Род и падежи","Не меняются"],
+c:2,
+exp:"Есть род и падежи"
+},
+
+{
+q:"4. Когда у существительных в единственном числе пишется окончание -и, а когда — -е?",
+theory:"Окончание зависит от склонения и падежа (например: к земле — -е).",
+a:["К земли","К земле","Оба","Нет"],
+c:1,
+exp:"К земле — правильно"
+},
+
+{
+q:"5. В чём особенность правописания падежных окончаний существительных типа армия, задание, планетарий?",
+theory:"Это разные склонения, поэтому у них разные окончания.",
+a:["Не склоняются","Нет рода","Разные окончания","Мн. число"],
+c:2,
+exp:"Разные склонения"
+},
+
+{
+q:"6. Когда пишется ь после шипящих в существительных?",
+theory:"Мягкий знак пишется у существительных женского рода после шипящих (ночь, мышь).",
+a:["Всегда","Никогда","Женский род","Мн. число"],
+c:2,
+exp:"Женский род"
+},
+
+{
+q:"7. Когда в окончаниях существительных после шипящих и ц пишется о, а когда — е?",
+theory:"Под ударением пишется о, без ударения — е.",
+a:["Всегда","Никогда","Под ударением","Без ударения"],
+c:2,
+exp:"Под ударением — О"
+},
+
+{
+q:"8. Как отличить существительные с приставкой не- от существительных с отрицательной частицей не?",
+theory:"Если слово без не не употребляется или имеет новое значение — пишется слитно.",
+a:["Всегда раздельно","Новое слово","Дефис","Всегда раздельно"],
+c:1,
+exp:"Новое значение"
+},
+
+{
+q:"9. Как выбрать гласную в суффиксах -ек — -ик (-чик-)?",
+theory:"Если при изменении слова гласная исчезает — пишется -ек.",
+a:["Наугад","По ударению","Проверка словом","Всегда"],
+c:2,
+exp:"Исчезает — ек"
+},
+
+{
+q:"10. Когда пишется суффикс -чик-, а когда — -щик-?",
+theory:"-чик- пишется после д, т, з, с, ж.",
+a:["Всегда","После д, т, з, с, ж","В начале","Всегда"],
+c:1,
+exp:"Правило букв"
+},
+
+{
+q:"11. Как мы определяем, какую гласную надо писать в корнях -лаг — -лож; -раст — -ращ — -рос; -гар — -гор; -зар — -зор; -клан — -клон; -скак — -скоч?",
+theory:"Гласная определяется по правилам чередования корней.",
+a:["Наугад","По настроению","По правилу","Всегда"],
+c:2,
+exp:"Чередующиеся корни"
+}
+
+];
+
+let current = 0;
+
+function renderNav(){
+let html="";
+quiz.forEach((_, i)=>{
+let cls="nav-btn";
+if(i===current) cls+=" active";
+html += `<span class="${cls}" onclick="goTo(${i})">${i+1}</span>`;
+});
+document.getElementById("nav").innerHTML=html;
+}
+
+function goTo(i){
+current = i;
+load();
+}
+
+function load(){
+document.getElementById("answers").style.display="none";
+document.getElementById("theory").innerText="";
+document.getElementById("result").innerText="";
+document.getElementById("exp").innerText="";
+
+document.getElementById("question").innerText=quiz[current].q;
+
+let html="";
+quiz[current].a.forEach((ans,i)=>{
+html += `<div class="answer" onclick="check(${i}, this)">${ans}</div>`;
+});
+document.getElementById("answers").innerHTML=html;
+
+renderNav();
+}
+
+function showTheory(){
+document.getElementById("theory").innerText=quiz[current].theory;
+}
+
+function showOptions(){
+document.getElementById("answers").style.display="block";
+}
+
+function check(i, el){
+let q = quiz[current];
+let all = document.querySelectorAll(".answer");
+
+all.forEach(a=>a.style.pointerEvents="none");
+
+if(i===q.c){
+el.classList.add("correct");
+document.getElementById("result").innerText="✅ Правильно!";
+}else{
+el.classList.add("wrong");
+all[q.c].classList.add("correct");
+document.getElementById("result").innerText="❌ Ошибка";
+}
+
+document.getElementById("exp").innerText=q.exp;
+}
+
+function next(){
+current++;
+if(current<quiz.length){
+load();
+}else{
+document.getElementById("question").innerText="Готово 🎉";
+document.getElementById("answers").innerHTML="";
+}
+}
+
+load();
+
+</script>
+
+</body>
+</html>
